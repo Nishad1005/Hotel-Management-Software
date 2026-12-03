@@ -26,3 +26,9 @@ export type {
 export { inspectionAnswerRequired, inspectionFieldStatus, inspectionLineOutcome } from "./evaluate";
 export { MAX_CATEGORY_DEPTH, resolveInspectionTemplate } from "./resolve";
 export type { TemplateCandidate } from "./resolve";
+export {
+  inspectionFieldCanFail,
+  validateInspectionDraft,
+  VISIBLE_FIELD_WARNING_THRESHOLD,
+} from "./validate";
+export type { InspectionDraftIssue, InspectionDraftIssueCode } from "./validate";
