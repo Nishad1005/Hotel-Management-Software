@@ -177,6 +177,11 @@ and the record then carries a false assertion instead of an honest gap.
 cards are printed. Temperature excursions and short shelf life are recorded against the
 batch and do not stop a receipt.
 
+**Not the same thing as a form's Block.** An inspection form's field can be set to Block
+by the property's administrator or FSO, with the change logged — that is the property's own
+form, decided 2026-12-03, and it is not `rule_config`. See
+[Inspection forms](#inspection-forms-gate-3a).
+
 ---
 
 ## The flow
@@ -356,6 +361,49 @@ succeeded for as long as sign-in was failing.
 
 **Known gap.** `revokeRole` exists in `lib/users.ts` with no caller — the app can add
 people but not remove them.
+
+### Inspection forms (Gate 3a)
+
+**What it is.** The property's own quality-check form for receiving, built per item,
+category or the whole property, instead of one fixed form. One property asks nothing beyond
+expiry and temperature; another asks fifteen questions about every meat delivery. The
+design is [`docs/superpowers/specs/2026-12-03-inspection-templates-design.md`](superpowers/specs/2026-12-03-inspection-templates-design.md),
+built in four phases (IT-1 to IT-4).
+
+**The rules.**
+
+- **Three switches per field, set independently** (criterion 21): shown or hidden; asked
+  always or never; and what a failing answer does — record it, warn, or block. Block means
+  the line must be rejected; it never stops the receipt being recorded.
+- **A Warn or Block needs something that can fail.** Free text, a date, a photo, a
+  signature, a number with no bounds, a select where every option passes — none of these
+  can fail, so the database refuses a raised mode on them. Otherwise the switch would
+  exist and do nothing, and whoever set it would believe a control was there.
+- **A published version never changes** (criterion 23). Editing makes a new draft;
+  publishing it supersedes the old version, which keeps every field it had. Enforced by
+  trigger, so it binds every caller.
+- **A field can read a value the line already captures** — the probe temperature,
+  best-before, manufacture date, batch number — rather than asking for it a second time. A
+  bound temperature is judged against the item's own range, never one set on the form, so
+  a Block and the FSSAI register's in-range column cannot disagree.
+- **Which form applies:** the item's own; else its category's, then each parent category
+  upward (ten levels at most, so a loop in the category tree ends rather than spins); else
+  the property-wide form; else none, and the line has only the floor.
+- **The floor is not part of this.** Item, quantity, best-before on perishables, probe
+  temperature on cold chain, and a reasoned accept/reject stay hard-coded in `post_grn`
+  (criterion 22). A form adds checks above it and can remove none.
+- **Not `rule_config`.** A form's Block is the property's own setting on its own form,
+  logged per publish (owner decision D1, 2026-12-03). Enforcement mode on `rule_config`
+  still ships record-only with no UI.
+
+**Where.** [`packages/domain/src/inspection`](../packages/domain/src/inspection) (the rules,
+with no I/O), [`20261203180759_inspection_templates.sql`](../supabase/migrations/20261203180759_inspection_templates.sql)
+(the tables, their guards, and which form applies).
+
+**Deliberately not built yet.** IT-1 is the data and the rules only. **There is no screen
+to build a form** (IT-2), and **receiving does not use them** (IT-3) — today's dock still
+shows only the hard-coded floor. No conditional questions (P2), no form per vendor tier
+(P3, the party has no tier yet), no shipped library of ready-made forms (P2).
 
 ### The floor plan
 
@@ -600,8 +648,9 @@ it ships; `pnpm build` is.
 Recorded so nobody goes looking for it, or worse, assumes it is there.
 
 - **Gate 7**, inter-zone transfer — V2.
-- **Inspection templates** (Gate 3a) — the configurable engine is `[P1]` and unbuilt; only
-  the hard-coded non-negotiable floor exists.
+- **Inspection forms in use** (Gate 3a) — the forms exist as data with their rules (IT-1),
+  but there is no screen to build one yet and receiving does not ask them; the dock shows
+  only the hard-coded non-negotiable floor until IT-3.
 - **The scannable vendor card** (Gate 0b) — `party` carries code, type and hold status, but
   the code is typed by an administrator, has no check digit, and there is no QR or offline
   vendor cache.

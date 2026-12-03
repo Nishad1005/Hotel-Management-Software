@@ -766,6 +766,94 @@ export type ReceiptAckRow = {
   recorded_by_name: string | null;
 };
 
+// ---------------------------------------------------------------------------
+// Inspection forms — PRD section 4 Gate 3a. The same strings as
+// packages/domain/src/inspection/types.ts.
+// ---------------------------------------------------------------------------
+
+export type InspectionScope = "GLOBAL" | "CATEGORY" | "ITEM";
+export type InspectionVersionStatus = "DRAFT" | "PUBLISHED" | "SUPERSEDED";
+export type InspectionFieldType =
+  | "CHECK"
+  | "NUMBER"
+  | "DATE"
+  | "TEXT"
+  | "SINGLE_SELECT"
+  | "MULTI_SELECT"
+  | "PHOTO"
+  | "RATING"
+  | "SIGNATURE";
+export type InspectionMandatoryMode = "ALWAYS" | "CONDITIONAL" | "NEVER";
+export type InspectionBinding = "PROBE_TEMP" | "BEST_BEFORE" | "MFG_DATE" | "BATCH_NO";
+export type InspectionTemplateEventKind = "PUBLISHED" | "SWITCHED_ON" | "SWITCHED_OFF";
+export type InspectionResultStatus =
+  | "PASS"
+  | "FAIL"
+  | "NOT_EVALUATED"
+  | "NOT_ANSWERED"
+  | "NOT_CAPTURED_OFFLINE";
+export type InspectionOutcome = "PASS" | "FAIL_RECORDED" | "WARN" | "BLOCK" | "NOT_EVALUATED";
+
+export type InspectionTemplateRow = {
+  id: string;
+  property_id: string;
+  name: string;
+  scope_type: InspectionScope;
+  scope_category_id: string | null;
+  scope_item_id: string | null;
+  is_active: boolean;
+  created_by: string | null;
+  created_at: string;
+};
+
+/** Fixed once published (criterion 23). Editing makes a new draft. */
+export type InspectionTemplateVersionRow = {
+  id: string;
+  property_id: string;
+  template_id: string;
+  version_no: number;
+  status: InspectionVersionStatus;
+  allow_substitution: boolean;
+  published_at: string | null;
+  published_by: string | null;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type InspectionFieldRow = {
+  id: string;
+  property_id: string;
+  version_id: string;
+  sequence: number;
+  field_type: InspectionFieldType;
+  /** {"en": ..., "as"?: ..., "hi"?: ...} */
+  label: Json;
+  help: string | null;
+  is_visible: boolean;
+  mandatory_mode: InspectionMandatoryMode;
+  blocking_mode: EnforcementMode;
+  min_value: number | null;
+  max_value: number | null;
+  target_value: number | null;
+  /** [{"value": ..., "label": {...}, "passes": boolean}] on the select types only. */
+  options: Json | null;
+  binds_to: InspectionBinding | null;
+  condition_expr: string | null;
+};
+
+/** Append-only: every publish and every switch, with who and why. */
+export type InspectionTemplateEventRow = {
+  id: string;
+  property_id: string;
+  template_id: string;
+  version_id: string | null;
+  event: InspectionTemplateEventKind;
+  note: string | null;
+  actor: string | null;
+  actor_name: string | null;
+  occurred_at: string;
+};
+
 /** Derived from stock_movement. Never inserted or updated directly. */
 export type StockLotRow = {
   property_id: string;
@@ -1088,6 +1176,32 @@ export type Database = {
         Row: DocumentRow;
         // Filed through attach_document, which checks the subject belongs to the
         // property. Never updated or deleted: evidence that can be edited is not.
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      // Inspection forms: read directly, written only through the admin functions,
+      // which check the role and the module first.
+      inspection_template: {
+        Row: InspectionTemplateRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      inspection_template_version: {
+        Row: InspectionTemplateVersionRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      inspection_field: {
+        Row: InspectionFieldRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      inspection_template_event: {
+        Row: InspectionTemplateEventRow;
         Insert: never;
         Update: never;
         Relationships: [];
@@ -1795,6 +1909,14 @@ export type Database = {
       scan_method: ScanMethod;
       document_entity: DocumentEntity;
       document_kind: DocumentKind;
+      inspection_scope: InspectionScope;
+      inspection_version_status: InspectionVersionStatus;
+      inspection_field_type: InspectionFieldType;
+      inspection_mandatory_mode: InspectionMandatoryMode;
+      inspection_binding: InspectionBinding;
+      inspection_template_event_kind: InspectionTemplateEventKind;
+      inspection_result_status: InspectionResultStatus;
+      inspection_outcome: InspectionOutcome;
     };
     CompositeTypes: Record<never, never>;
   };

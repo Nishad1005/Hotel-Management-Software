@@ -64,6 +64,7 @@ Node 24 scripts, pnpm + Turborepo.
 ### Task 1: Domain — inspection types, field evaluation, shared cases
 
 **Files:**
+
 - Create: `packages/domain/src/inspection/types.ts`
 - Create: `packages/domain/src/inspection/evaluate.ts`
 - Create: `packages/domain/src/inspection/cases.json`
@@ -72,6 +73,7 @@ Node 24 scripts, pnpm + Turborepo.
 - Modify: `packages/domain/src/index.ts` (add `export * from "./inspection/index";`)
 
 **Interfaces:**
+
 - Consumes: `EnforcementMode` from `../perishables/enforcement-mode`.
 - Produces (`types.ts`), each `as const` array plus its derived type:
   - `INSPECTION_FIELD_TYPES = ["CHECK","NUMBER","DATE","TEXT","SINGLE_SELECT","MULTI_SELECT","PHOTO","RATING","SIGNATURE"]` → `InspectionFieldType`
@@ -99,20 +101,20 @@ Node 24 scripts, pnpm + Turborepo.
 
 The rules (spec §7, C3, C10, C14):
 
-| Field | Status |
-|---|---|
-| `isVisible: false` | `NOT_EVALUATED`, whatever the value |
-| `bindsTo: "PROBE_TEMP"` | value ignored; `line.receiptTempC` null → `NOT_ANSWERED`; either item bound null → `NOT_EVALUATED`; `min ≤ t ≤ max` → `PASS` else `FAIL` |
-| `bindsTo` BEST_BEFORE / MFG_DATE / BATCH_NO | the line fact null or blank → `NOT_ANSWERED`, else `NOT_EVALUATED` |
-| any unbound field, value `undefined` / `null` / blank string / `[]` | `NOT_ANSWERED` |
-| CHECK | must be a boolean, else `NOT_ANSWERED`; `true` → `PASS`, `false` → `FAIL` |
-| NUMBER | must be a finite number, else `NOT_ANSWERED`; no bounds → `NOT_EVALUATED`; inclusive bounds |
-| RATING | must be an integer 1–5, else `NOT_ANSWERED`; no `minValue` → `NOT_EVALUATED`; `value ≥ minValue` → `PASS` |
-| SINGLE_SELECT | must be a string matching an option's `value`, else `NOT_ANSWERED`; that option's `passes` |
-| MULTI_SELECT | must be an array; known values only (unknown ignored); none known → `NOT_ANSWERED`; any chosen option with `passes: false` → `FAIL`, else `PASS` |
-| DATE, TEXT | a non-blank string → `NOT_EVALUATED` |
-| PHOTO | `"NOT_CAPTURED_OFFLINE"` → `NOT_CAPTURED_OFFLINE`; non-empty array of strings → `NOT_EVALUATED` |
-| SIGNATURE | `{personId}` non-blank or `{noCardReason}` non-blank → `NOT_EVALUATED` |
+| Field                                                               | Status                                                                                                                                           |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `isVisible: false`                                                  | `NOT_EVALUATED`, whatever the value                                                                                                              |
+| `bindsTo: "PROBE_TEMP"`                                             | value ignored; `line.receiptTempC` null → `NOT_ANSWERED`; either item bound null → `NOT_EVALUATED`; `min ≤ t ≤ max` → `PASS` else `FAIL`         |
+| `bindsTo` BEST_BEFORE / MFG_DATE / BATCH_NO                         | the line fact null or blank → `NOT_ANSWERED`, else `NOT_EVALUATED`                                                                               |
+| any unbound field, value `undefined` / `null` / blank string / `[]` | `NOT_ANSWERED`                                                                                                                                   |
+| CHECK                                                               | must be a boolean, else `NOT_ANSWERED`; `true` → `PASS`, `false` → `FAIL`                                                                        |
+| NUMBER                                                              | must be a finite number, else `NOT_ANSWERED`; no bounds → `NOT_EVALUATED`; inclusive bounds                                                      |
+| RATING                                                              | must be an integer 1–5, else `NOT_ANSWERED`; no `minValue` → `NOT_EVALUATED`; `value ≥ minValue` → `PASS`                                        |
+| SINGLE_SELECT                                                       | must be a string matching an option's `value`, else `NOT_ANSWERED`; that option's `passes`                                                       |
+| MULTI_SELECT                                                        | must be an array; known values only (unknown ignored); none known → `NOT_ANSWERED`; any chosen option with `passes: false` → `FAIL`, else `PASS` |
+| DATE, TEXT                                                          | a non-blank string → `NOT_EVALUATED`                                                                                                             |
+| PHOTO                                                               | `"NOT_CAPTURED_OFFLINE"` → `NOT_CAPTURED_OFFLINE`; non-empty array of strings → `NOT_EVALUATED`                                                  |
+| SIGNATURE                                                           | `{personId}` non-blank or `{noCardReason}` non-blank → `NOT_EVALUATED`                                                                           |
 
 `inspectionAnswerRequired` = `isVisible && mandatoryMode === "ALWAYS" && decision !== "REJECT"`.
 
@@ -180,11 +182,13 @@ git commit -m "feat(it-1): the inspection rules, and one set of cases for both i
 ### Task 2: Domain — template resolution
 
 **Files:**
+
 - Create: `packages/domain/src/inspection/resolve.ts`
 - Create: `packages/domain/src/inspection/resolve.test.ts`
 - Modify: `packages/domain/src/inspection/index.ts`
 
 **Interfaces:**
+
 - Consumes: `InspectionScope` (Task 1).
 - Produces:
   - `interface TemplateCandidate { templateId: string; versionId: string; scopeType: InspectionScope; scopeCategoryId: string | null; scopeItemId: string | null }` — the caller passes only **active templates that have a published version**.
@@ -215,11 +219,13 @@ git commit -m "feat(it-1): which form applies to an item — item, then category
 ### Task 3: Domain — draft validation
 
 **Files:**
+
 - Create: `packages/domain/src/inspection/validate.ts`
 - Create: `packages/domain/src/inspection/validate.test.ts`
 - Modify: `packages/domain/src/inspection/index.ts`
 
 **Interfaces:**
+
 - Consumes: `InspectionFieldRule`, `InspectionFieldDraft` (Task 1).
 - Produces:
   - `inspectionFieldCanFail(field: InspectionFieldRule): boolean` — `CHECK`; `NUMBER` bound to `PROBE_TEMP` or with a min or max; `RATING` with a min; `SINGLE_SELECT`/`MULTI_SELECT` with at least one option `passes: false`. Everything else `false`.
@@ -248,6 +254,7 @@ git commit -m "feat(it-1): a draft form says what is wrong with it before it can
 ### Task 4: Migration — the template tables, their guards, resolution in SQL
 
 **Files:**
+
 - Create: `scripts/parse-sql.py`
 - Create: `supabase/migrations/<timestamp>_inspection_templates.sql` — via `pnpm exec supabase migration new inspection_templates`
 - Create: `supabase/tests/038-inspection-templates.test.sql`
@@ -255,6 +262,7 @@ git commit -m "feat(it-1): a draft form says what is wrong with it before it can
 - Modify: `docs/HOW_IT_WORKS.md` (new section; update the "What is deliberately not built" bullet)
 
 **Interfaces:**
+
 - Consumes: the enum values from Task 1; `public.enforcement_mode`; `app.accessible_properties()`.
 - Produces (SQL):
   - Enums: `public.inspection_scope`, `public.inspection_version_status ('DRAFT','PUBLISHED','SUPERSEDED')`, `public.inspection_field_type`, `public.inspection_mandatory_mode`, `public.inspection_binding`, `public.inspection_template_event_kind ('PUBLISHED','SWITCHED_ON','SWITCHED_OFF')`, `public.inspection_result_status`, `public.inspection_outcome`.
@@ -344,6 +352,7 @@ failure, read the annotations, fix, push again.
 ### Task 5: Evaluation in SQL, and the generator that keeps it identical to the domain
 
 **Files:**
+
 - Create: `supabase/migrations/<timestamp>_inspection_evaluation.sql` — via `pnpm exec supabase migration new inspection_evaluation`
 - Create: `scripts/gen-inspection-cases.mjs`
 - Create: `supabase/tests/039-inspection-cases.test.sql` (generated — never edited by hand)
@@ -351,6 +360,7 @@ failure, read the annotations, fix, push again.
 - Modify: `docs/HOW_IT_WORKS.md` (one paragraph: the two implementations and the generated test)
 
 **Interfaces:**
+
 - Consumes: `cases.json` (Task 1); the enums from Task 4.
 - Produces (all `immutable`, `security definer`, `set search_path = ''`, `revoke all … from public, anon, authenticated`):
   - `app.inspection_field_status(p_field jsonb, p_value jsonb, p_line jsonb) returns public.inspection_result_status` — `p_field` keys `field_type, is_visible, mandatory_mode, blocking_mode, min_value, max_value, options, binds_to` (so `to_jsonb(inspection_field_row)` fits in IT-3); `p_line` keys `receipt_temp_c, item_temp_min_c, item_temp_max_c, best_before, mfg_date, batch_no`; SIGNATURE values `{person_id}` / `{no_card_reason}`. SQL `NULL` and jsonb `null` are the same. A NUMBER must be `jsonb_typeof = 'number'`.
@@ -364,11 +374,11 @@ failure, read the annotations, fix, push again.
 - [ ] **Step 4: Add the CI step** in `verify`, after "pgTAP plan counts":
 
 ```yaml
-      # The inspection rules exist twice — TypeScript on the device, SQL on the server —
-      # and are tested from one file of cases. A stale generated test would let the two
-      # drift while both suites stayed green.
-      - name: Inspection cases are current
-        run: node scripts/gen-inspection-cases.mjs --check
+# The inspection rules exist twice — TypeScript on the device, SQL on the server —
+# and are tested from one file of cases. A stale generated test would let the two
+# drift while both suites stayed green.
+- name: Inspection cases are current
+  run: node scripts/gen-inspection-cases.mjs --check
 ```
 
 - [ ] **Step 5: Verify locally** — `python scripts/parse-sql.py` on the migration and `039`; `node scripts/check-test-plans.mjs`; `node scripts/gen-inspection-cases.mjs --check`; `pnpm format:check`.
@@ -387,6 +397,7 @@ Expected: CI green, including every `039` assertion and "Inspection cases are cu
 ### Task 6: The admin RPCs, and the capability that matches them
 
 **Files:**
+
 - Create: `supabase/migrations/<timestamp>_inspection_template_admin.sql` — via `pnpm exec supabase migration new inspection_template_admin`
 - Create: `supabase/tests/040-inspection-template-admin.test.sql`
 - Modify: `packages/domain/src/access/capabilities.ts` (add `"inspection.manage"`; grant to FSO — OWNER and ADMIN already hold every capability)
@@ -395,6 +406,7 @@ Expected: CI green, including every `039` assertion and "Inspection cases are cu
 - Modify: `docs/HOW_IT_WORKS.md` (who may build forms, and the event log)
 
 **Interfaces:**
+
 - Consumes: Task 4's tables and guards; `app.require_module`, `app.has_property_role`.
 - Produces:
   - `app.require_inspection_admin(p_property_id uuid) returns void` — `perform app.require_module(p_property_id, 'RECEIVING')`; then `OWNER`/`ADMIN`/`FSO` via `app.has_property_role`, else raise `42501` "Only an administrator or the food safety officer can change inspection forms."
@@ -463,6 +475,7 @@ Expected: CI green on the pushed sha.
 ### Task 7: Close the phase
 
 **Files:**
+
 - Modify: `C:\Users\nalaw\.claude\projects\c--Users-nalaw-Desktop-Hotel-Managment-Software\memory\golai-build-status.md` (IT-1 state)
 
 - [ ] **Step 1: Check the done line** (spec §10, IT-1): CI green including pgTAP on the last pushed sha; domain tests cover every rule in spec §7; HOW_IT_WORKS and the CLAUDE.md line present. Re-read the CI result for the final sha; do not reuse an earlier run's.

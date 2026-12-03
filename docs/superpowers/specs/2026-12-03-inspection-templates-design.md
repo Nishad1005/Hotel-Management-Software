@@ -52,19 +52,19 @@ already met by construction and must stay met.
 
 ## 3. Constraints this touches
 
-| Rule | How it is honoured |
-|---|---|
-| CLAUDE.md 1–4b (tenancy) | Every new table carries `property_id`, RLS on, composite FKs `(property_id, x_id)`; writes only via role-checked `SECURITY DEFINER` RPCs that check affected rows |
+| Rule                                                 | How it is honoured                                                                                                                                                          |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CLAUDE.md 1–4b (tenancy)                             | Every new table carries `property_id`, RLS on, composite FKs `(property_id, x_id)`; writes only via role-checked `SECURITY DEFINER` RPCs that check affected rows           |
 | CLAUDE.md 9 (`rule_config` ships RECORD_ONLY, no UI) | Untouched. Field blocking lives on `inspection_field`, not `rule_config` — see decision D1. CLAUDE.md gets one clarifying line so a reader does not think rule 9 was broken |
-| CLAUDE.md 16 (domain has zero I/O) | Resolution and evaluation are pure functions in `packages/domain/src/inspection` |
-| CLAUDE.md 19 (server timestamps) | Server stamps every row. Device-claimed start time and measured duration are stored as claims, beside the server's time, as `temperature_reading` already does |
-| CLAUDE.md 20 (sync additive, N−2) | The inspection rides inside each `post_grn` line as an optional key. An old build sends none and still posts |
-| Composite-FK set-null trap | `on delete restrict` everywhere; nothing here is deleted |
-| HOW_IT_WORKS in the same commit | Every phase updates it; CI enforces for new migrations and screens |
+| CLAUDE.md 16 (domain has zero I/O)                   | Resolution and evaluation are pure functions in `packages/domain/src/inspection`                                                                                            |
+| CLAUDE.md 19 (server timestamps)                     | Server stamps every row. Device-claimed start time and measured duration are stored as claims, beside the server's time, as `temperature_reading` already does              |
+| CLAUDE.md 20 (sync additive, N−2)                    | The inspection rides inside each `post_grn` line as an optional key. An old build sends none and still posts                                                                |
+| Composite-FK set-null trap                           | `on delete restrict` everywhere; nothing here is deleted                                                                                                                    |
+| HOW_IT_WORKS in the same commit                      | Every phase updates it; CI enforces for new migrations and screens                                                                                                          |
 
 ## 4. Approaches considered
 
-1. **Versioned templates as rows; answers as rows; written inside `post_grn`.** *Chosen.*
+1. **Versioned templates as rows; answers as rows; written inside `post_grn`.** _Chosen._
    Matches the PRD §9 data model (`InspectionTemplate`, `InspectionField`,
    `QualityInspection`, `InspectionResult`). Per-field rows are what the reporting needs —
    median times now, the identical-answer flag at P2. Writing inside `post_grn` keeps the
@@ -241,18 +241,18 @@ can record `resolved_version_id` and detect `EXPECTED_NOT_SUBMITTED`.
 
 ### Evaluation (domain + SQL — one set of test cases for both)
 
-| Type | Pass rule | Mandatory means |
-|---|---|---|
-| CHECK | yes = pass (the admin phrases it so: "No pest evidence") | answered |
-| NUMBER | min ≤ value ≤ max (either bound optional); target is display only | answered |
-| RATING 1–5 | value ≥ min, if min set | answered |
-| SINGLE_SELECT | the chosen option's `passes` | answered |
-| MULTI_SELECT | fails if any chosen option has `passes = false` | at least one chosen |
-| DATE, TEXT | not evaluated | answered |
-| PHOTO | not evaluated | ≥ 1 photo, or `NOT_CAPTURED_OFFLINE` (C10) |
-| SIGNATURE | not evaluated | a valid, active card scanned (C6) |
-| bound PROBE_TEMP | the line's probe value against **the item's** `temp_min_c` / `temp_max_c` (C3) | the line's probe input is required |
-| bound BEST_BEFORE / MFG_DATE / BATCH_NO | not evaluated at P1 | the line's own input is required |
+| Type                                    | Pass rule                                                                      | Mandatory means                            |
+| --------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------ |
+| CHECK                                   | yes = pass (the admin phrases it so: "No pest evidence")                       | answered                                   |
+| NUMBER                                  | min ≤ value ≤ max (either bound optional); target is display only              | answered                                   |
+| RATING 1–5                              | value ≥ min, if min set                                                        | answered                                   |
+| SINGLE_SELECT                           | the chosen option's `passes`                                                   | answered                                   |
+| MULTI_SELECT                            | fails if any chosen option has `passes = false`                                | at least one chosen                        |
+| DATE, TEXT                              | not evaluated                                                                  | answered                                   |
+| PHOTO                                   | not evaluated                                                                  | ≥ 1 photo, or `NOT_CAPTURED_OFFLINE` (C10) |
+| SIGNATURE                               | not evaluated                                                                  | a valid, active card scanned (C6)          |
+| bound PROBE_TEMP                        | the line's probe value against **the item's** `temp_min_c` / `temp_max_c` (C3) | the line's probe input is required         |
+| bound BEST_BEFORE / MFG_DATE / BATCH_NO | not evaluated at P1                                                            | the line's own input is required           |
 
 Hidden fields are not shown, not required, not evaluated — retained so a manager can
 switch them back on in a new version. A failed field acts by its `blocking_mode`:
@@ -346,12 +346,12 @@ lines with no form, `EXPECTED_NOT_SUBMITTED`, `NOT_CAPTURED_OFFLINE`.
 Like the floor plan, one phase per PR to `ui-foundations`, stopping at each phase's done
 line for the owner's go.
 
-| Phase | Builds | Done when |
-|---|---|---|
-| **IT-1** | Migration, domain package, shared cases, admin RPCs, pgTAP. No UI | CI green incl. pgTAP; domain tests cover §7; HOW_IT_WORKS + CLAUDE.md line |
-| **IT-2** | Admin screen: build, edit, preview, publish, clone, switch off, history, labels | An admin builds and publishes a template in the browser with no developer; criteria 20 and 21 demonstrable |
+| Phase    | Builds                                                                                                                       | Done when                                                                                                                                                                    |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **IT-1** | Migration, domain package, shared cases, admin RPCs, pgTAP. No UI                                                            | CI green incl. pgTAP; domain tests cover §7; HOW_IT_WORKS + CLAUDE.md line                                                                                                   |
+| **IT-2** | Admin screen: build, edit, preview, publish, clone, switch off, history, labels                                              | An admin builds and publishes a template in the browser with no developer; criteria 20 and 21 demonstrable                                                                   |
 | **IT-3** | `post_grn` extension, `amend_grn` revision (C11, D2), receive screen, Quick Mode, substitution, ad-hoc photo / note, offline | A delivery is received against a template online and offline; a Block failure forces reject; editing the template afterwards leaves that inspection unchanged (criterion 23) |
-| **IT-4** | Register columns, receipt detail, the report, gap analysis updated (20, 21, 23) | Inspection visible in the register with zero extra entry; ten-line timing re-measured |
+| **IT-4** | Register columns, receipt detail, the report, gap analysis updated (20, 21, 23)                                              | Inspection visible in the register with zero extra entry; ten-line timing re-measured                                                                                        |
 
 ## 11. Refinements made while planning IT-1
 
@@ -362,7 +362,7 @@ line for the owner's go.
 - **`allow_substitution` lives on the version, not the template**, so changing it is a
   publish with a note — logged like every other change to how the form behaves (D1).
 - **Line outcome gains `FAIL_RECORDED`** (`PASS | FAIL_RECORDED | WARN | BLOCK |
-  NOT_EVALUATED`). A record-only failure reported as `PASS` would be a false statement in
+NOT_EVALUATED`). A record-only failure reported as `PASS` would be a false statement in
   the register.
 - **A Block / Warn needs something that can fail.** A NUMBER with neither bound, a RATING
   with no minimum, or a select with no failing option cannot fail, so C13 refuses a
