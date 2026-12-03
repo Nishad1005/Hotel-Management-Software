@@ -21,3 +21,4 @@ export * from "./labels/index";
 export * from "./csv/index";
 export * from "./scanning/index";
 export * from "./floorplan/index";
+export * from "./inspection/index";

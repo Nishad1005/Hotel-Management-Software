@@ -1,0 +1,428 @@
+{
+  "fieldDefaults": {
+    "fieldType": "CHECK",
+    "isVisible": true,
+    "mandatoryMode": "NEVER",
+    "blockingMode": "RECORD_ONLY",
+    "minValue": null,
+    "maxValue": null,
+    "options": null,
+    "bindsTo": null
+  },
+  "lineDefaults": {
+    "receiptTempC": null,
+    "itemTempMinC": null,
+    "itemTempMaxC": null,
+    "bestBefore": null,
+    "mfgDate": null,
+    "batchNo": null
+  },
+  "status": [
+    {
+      "name": "hidden field is not evaluated even when it would fail",
+      "field": { "fieldType": "CHECK", "isVisible": false, "blockingMode": "BLOCK" },
+      "value": false,
+      "expected": "NOT_EVALUATED"
+    },
+    {
+      "name": "check true passes",
+      "field": { "fieldType": "CHECK" },
+      "value": true,
+      "expected": "PASS"
+    },
+    {
+      "name": "check false fails",
+      "field": { "fieldType": "CHECK" },
+      "value": false,
+      "expected": "FAIL"
+    },
+    {
+      "name": "check not answered",
+      "field": { "fieldType": "CHECK" },
+      "value": null,
+      "expected": "NOT_ANSWERED"
+    },
+    {
+      "name": "check sent as text is not an answer",
+      "field": { "fieldType": "CHECK" },
+      "value": "true",
+      "expected": "NOT_ANSWERED"
+    },
+    {
+      "name": "number inside 0-4 passes",
+      "field": { "fieldType": "NUMBER", "minValue": 0, "maxValue": 4 },
+      "value": 2,
+      "expected": "PASS"
+    },
+    {
+      "name": "number exactly on the upper bound passes",
+      "field": { "fieldType": "NUMBER", "minValue": 0, "maxValue": 4 },
+      "value": 4,
+      "expected": "PASS"
+    },
+    {
+      "name": "number exactly on the lower bound passes",
+      "field": { "fieldType": "NUMBER", "minValue": 0, "maxValue": 4 },
+      "value": 0,
+      "expected": "PASS"
+    },
+    {
+      "name": "number above range fails",
+      "field": { "fieldType": "NUMBER", "minValue": 0, "maxValue": 4 },
+      "value": 4.1,
+      "expected": "FAIL"
+    },
+    {
+      "name": "number below range fails",
+      "field": { "fieldType": "NUMBER", "minValue": 0, "maxValue": 4 },
+      "value": -0.5,
+      "expected": "FAIL"
+    },
+    {
+      "name": "number with only a maximum fails above it",
+      "field": { "fieldType": "NUMBER", "maxValue": 4 },
+      "value": 9,
+      "expected": "FAIL"
+    },
+    {
+      "name": "number sent as text is not an answer",
+      "field": { "fieldType": "NUMBER", "minValue": 0, "maxValue": 4 },
+      "value": "4",
+      "expected": "NOT_ANSWERED"
+    },
+    {
+      "name": "number with no bounds is not evaluated",
+      "field": { "fieldType": "NUMBER" },
+      "value": 7,
+      "expected": "NOT_EVALUATED"
+    },
+    {
+      "name": "rating at the minimum passes",
+      "field": { "fieldType": "RATING", "minValue": 3 },
+      "value": 3,
+      "expected": "PASS"
+    },
+    {
+      "name": "rating below the minimum fails",
+      "field": { "fieldType": "RATING", "minValue": 3 },
+      "value": 2,
+      "expected": "FAIL"
+    },
+    {
+      "name": "rating off the scale is not an answer",
+      "field": { "fieldType": "RATING", "minValue": 3 },
+      "value": 6,
+      "expected": "NOT_ANSWERED"
+    },
+    {
+      "name": "rating that is not whole is not an answer",
+      "field": { "fieldType": "RATING", "minValue": 3 },
+      "value": 2.5,
+      "expected": "NOT_ANSWERED"
+    },
+    {
+      "name": "rating with no minimum is not evaluated",
+      "field": { "fieldType": "RATING" },
+      "value": 1,
+      "expected": "NOT_EVALUATED"
+    },
+    {
+      "name": "single select passing option",
+      "field": {
+        "fieldType": "SINGLE_SELECT",
+        "options": [
+          { "value": "A", "label": { "en": "Grade A" }, "passes": true },
+          { "value": "C", "label": { "en": "Grade C" }, "passes": false }
+        ]
+      },
+      "value": "A",
+      "expected": "PASS"
+    },
+    {
+      "name": "single select failing option",
+      "field": {
+        "fieldType": "SINGLE_SELECT",
+        "options": [
+          { "value": "A", "label": { "en": "Grade A" }, "passes": true },
+          { "value": "C", "label": { "en": "Grade C" }, "passes": false }
+        ]
+      },
+      "value": "C",
+      "expected": "FAIL"
+    },
+    {
+      "name": "single select unknown value is not an answer",
+      "field": {
+        "fieldType": "SINGLE_SELECT",
+        "options": [
+          { "value": "A", "label": { "en": "Grade A" }, "passes": true },
+          { "value": "C", "label": { "en": "Grade C" }, "passes": false }
+        ]
+      },
+      "value": "Z",
+      "expected": "NOT_ANSWERED"
+    },
+    {
+      "name": "single select value with a quote round-trips",
+      "field": {
+        "fieldType": "SINGLE_SELECT",
+        "options": [
+          { "value": "Grade 'A'", "label": { "en": "Grade 'A'" }, "passes": true },
+          { "value": "Grade 'C'", "label": { "en": "Grade 'C'" }, "passes": false }
+        ]
+      },
+      "value": "Grade 'A'",
+      "expected": "PASS"
+    },
+    {
+      "name": "multi select all passing",
+      "field": {
+        "fieldType": "MULTI_SELECT",
+        "options": [
+          { "value": "none", "label": { "en": "No defects" }, "passes": true },
+          { "value": "mould", "label": { "en": "Mould" }, "passes": false }
+        ]
+      },
+      "value": ["none"],
+      "expected": "PASS"
+    },
+    {
+      "name": "multi select one failing fails",
+      "field": {
+        "fieldType": "MULTI_SELECT",
+        "options": [
+          { "value": "none", "label": { "en": "No defects" }, "passes": true },
+          { "value": "mould", "label": { "en": "Mould" }, "passes": false }
+        ]
+      },
+      "value": ["none", "mould"],
+      "expected": "FAIL"
+    },
+    {
+      "name": "multi select ignores an unknown value beside a known one",
+      "field": {
+        "fieldType": "MULTI_SELECT",
+        "options": [
+          { "value": "none", "label": { "en": "No defects" }, "passes": true },
+          { "value": "mould", "label": { "en": "Mould" }, "passes": false }
+        ]
+      },
+      "value": ["none", "rust"],
+      "expected": "PASS"
+    },
+    {
+      "name": "multi select empty is not an answer",
+      "field": {
+        "fieldType": "MULTI_SELECT",
+        "options": [
+          { "value": "none", "label": { "en": "No defects" }, "passes": true },
+          { "value": "mould", "label": { "en": "Mould" }, "passes": false }
+        ]
+      },
+      "value": [],
+      "expected": "NOT_ANSWERED"
+    },
+    {
+      "name": "multi select bare string is not an answer",
+      "field": {
+        "fieldType": "MULTI_SELECT",
+        "options": [
+          { "value": "none", "label": { "en": "No defects" }, "passes": true },
+          { "value": "mould", "label": { "en": "Mould" }, "passes": false }
+        ]
+      },
+      "value": "mould",
+      "expected": "NOT_ANSWERED"
+    },
+    {
+      "name": "date answered is not evaluated",
+      "field": { "fieldType": "DATE" },
+      "value": "2026-12-10",
+      "expected": "NOT_EVALUATED"
+    },
+    {
+      "name": "text answered is not evaluated",
+      "field": { "fieldType": "TEXT" },
+      "value": "Slight bruising on two",
+      "expected": "NOT_EVALUATED"
+    },
+    {
+      "name": "blank text is not an answer",
+      "field": { "fieldType": "TEXT" },
+      "value": "  ",
+      "expected": "NOT_ANSWERED"
+    },
+    {
+      "name": "photo taken is not evaluated",
+      "field": { "fieldType": "PHOTO" },
+      "value": ["9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"],
+      "expected": "NOT_EVALUATED"
+    },
+    {
+      "name": "photo not captured offline",
+      "field": { "fieldType": "PHOTO" },
+      "value": "NOT_CAPTURED_OFFLINE",
+      "expected": "NOT_CAPTURED_OFFLINE"
+    },
+    {
+      "name": "photo empty is not an answer",
+      "field": { "fieldType": "PHOTO" },
+      "value": [],
+      "expected": "NOT_ANSWERED"
+    },
+    {
+      "name": "signature by card",
+      "field": { "fieldType": "SIGNATURE" },
+      "value": { "personId": "8c1f6a2e-0000-4000-8000-000000000001" },
+      "expected": "NOT_EVALUATED"
+    },
+    {
+      "name": "signature by no-card reason",
+      "field": { "fieldType": "SIGNATURE" },
+      "value": { "noCardReason": "Card left at home" },
+      "expected": "NOT_EVALUATED"
+    },
+    {
+      "name": "signature with a blank reason is not an answer",
+      "field": { "fieldType": "SIGNATURE" },
+      "value": { "noCardReason": "   " },
+      "expected": "NOT_ANSWERED"
+    },
+    {
+      "name": "bound probe inside the item range passes",
+      "field": { "fieldType": "NUMBER", "bindsTo": "PROBE_TEMP", "blockingMode": "BLOCK" },
+      "value": null,
+      "line": { "receiptTempC": 3.5, "itemTempMinC": 0, "itemTempMaxC": 4 },
+      "expected": "PASS"
+    },
+    {
+      "name": "bound probe outside the item range fails",
+      "field": { "fieldType": "NUMBER", "bindsTo": "PROBE_TEMP", "blockingMode": "BLOCK" },
+      "value": null,
+      "line": { "receiptTempC": 5, "itemTempMinC": 0, "itemTempMaxC": 4 },
+      "expected": "FAIL"
+    },
+    {
+      "name": "bound probe ignores a value sent with it",
+      "field": { "fieldType": "NUMBER", "bindsTo": "PROBE_TEMP" },
+      "value": 99,
+      "line": { "receiptTempC": 3, "itemTempMinC": 0, "itemTempMaxC": 4 },
+      "expected": "PASS"
+    },
+    {
+      "name": "bound probe with no reading is not answered",
+      "field": { "fieldType": "NUMBER", "bindsTo": "PROBE_TEMP" },
+      "value": null,
+      "line": { "itemTempMinC": 0, "itemTempMaxC": 4 },
+      "expected": "NOT_ANSWERED"
+    },
+    {
+      "name": "bound probe on an item with no range is not evaluated",
+      "field": { "fieldType": "NUMBER", "bindsTo": "PROBE_TEMP" },
+      "value": null,
+      "line": { "receiptTempC": 3 },
+      "expected": "NOT_EVALUATED"
+    },
+    {
+      "name": "bound best before present is not evaluated",
+      "field": { "fieldType": "DATE", "bindsTo": "BEST_BEFORE" },
+      "value": null,
+      "line": { "bestBefore": "2026-12-20" },
+      "expected": "NOT_EVALUATED"
+    },
+    {
+      "name": "bound best before missing is not answered",
+      "field": { "fieldType": "DATE", "bindsTo": "BEST_BEFORE" },
+      "value": null,
+      "expected": "NOT_ANSWERED"
+    },
+    {
+      "name": "bound batch number blank is not answered",
+      "field": { "fieldType": "TEXT", "bindsTo": "BATCH_NO" },
+      "value": null,
+      "line": { "batchNo": "  " },
+      "expected": "NOT_ANSWERED"
+    }
+  ],
+  "required": [
+    {
+      "name": "mandatory visible field on accept",
+      "field": { "mandatoryMode": "ALWAYS" },
+      "decision": "ACCEPT",
+      "expected": true
+    },
+    {
+      "name": "mandatory visible field on part-accept",
+      "field": { "mandatoryMode": "ALWAYS" },
+      "decision": "ACCEPT_PARTIAL",
+      "expected": true
+    },
+    {
+      "name": "mandatory visible field on reject",
+      "field": { "mandatoryMode": "ALWAYS" },
+      "decision": "REJECT",
+      "expected": false
+    },
+    {
+      "name": "optional field on accept",
+      "field": { "mandatoryMode": "NEVER" },
+      "decision": "ACCEPT",
+      "expected": false
+    },
+    {
+      "name": "hidden mandatory field",
+      "field": { "mandatoryMode": "ALWAYS", "isVisible": false },
+      "decision": "ACCEPT",
+      "expected": false
+    }
+  ],
+  "outcome": [
+    {
+      "name": "nothing evaluated",
+      "results": [],
+      "expected": "NOT_EVALUATED"
+    },
+    {
+      "name": "a pass",
+      "results": [{ "status": "PASS", "blockingMode": "BLOCK" }],
+      "expected": "PASS"
+    },
+    {
+      "name": "a record-only failure is recorded, not passed",
+      "results": [
+        { "status": "PASS", "blockingMode": "RECORD_ONLY" },
+        { "status": "FAIL", "blockingMode": "RECORD_ONLY" }
+      ],
+      "expected": "FAIL_RECORDED"
+    },
+    {
+      "name": "a warn failure beside a pass",
+      "results": [
+        { "status": "FAIL", "blockingMode": "WARN" },
+        { "status": "PASS", "blockingMode": "BLOCK" }
+      ],
+      "expected": "WARN"
+    },
+    {
+      "name": "a block failure outranks a warn",
+      "results": [
+        { "status": "FAIL", "blockingMode": "WARN" },
+        { "status": "FAIL", "blockingMode": "BLOCK" }
+      ],
+      "expected": "BLOCK"
+    },
+    {
+      "name": "an unanswered block field is not a failure",
+      "results": [{ "status": "NOT_ANSWERED", "blockingMode": "BLOCK" }],
+      "expected": "NOT_EVALUATED"
+    },
+    {
+      "name": "a photo not captured is not a failure",
+      "results": [
+        { "status": "NOT_CAPTURED_OFFLINE", "blockingMode": "RECORD_ONLY" },
+        { "status": "PASS", "blockingMode": "RECORD_ONLY" }
+      ],
+      "expected": "PASS"
+    }
+  ]
+}
