@@ -24,3 +24,5 @@ export type {
   SelectOption,
 } from "./types";
 export { inspectionAnswerRequired, inspectionFieldStatus, inspectionLineOutcome } from "./evaluate";
+export { MAX_CATEGORY_DEPTH, resolveInspectionTemplate } from "./resolve";
+export type { TemplateCandidate } from "./resolve";
