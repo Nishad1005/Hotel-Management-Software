@@ -35,6 +35,7 @@ Present in the schema from the first migrations, even where the UI barely touche
 7. `QUARANTINE`, `TRANSIT`, `STAGED_OUT` in the stock state enum
 8. `batch` as a first-class record
 9. `enforcement_mode` on `rule_config` — **shipped at `RECORD_ONLY` with no UI to change it** (PRD §8)
+   - Inspection-form field blocking (`inspection_field.blocking_mode`) is a different thing: the property's own form setting, settable by ADMIN / OWNER / FSO with a logged note — decided by the owner 2026-12-03 (design doc D1). It is not `rule_config`; rule 9 holds as written.
 10. GRN immutability with an amendment trail
 11. `is_returnable` and the returnable register
 

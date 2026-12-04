@@ -53,6 +53,7 @@ export const CAPABILITIES = [
   "terminal.clear", // Gate 11 — terminal clearance
   "quality.signoff", // Gate 3 — perishable quality
   "quality.hold", // Place a batch on BLOCKED
+  "inspection.manage", // Gate 3a — build, publish and switch the inspection forms
   "temperature.record", // The twice-daily cold room and freezer round (PRD section 7.3)
   "variance.approve", // Gate 2/4 — quantity variance against the challan
   "stock.view",
@@ -113,8 +114,17 @@ const ROLE_CAPABILITIES: Record<GolaiRole, readonly Capability[]> = {
   // receiving an issue means presenting a card to be scanned, not operating the app.
   CHEF: ["quality.signoff", ...READ_ONLY],
 
-  // Temperature and hygiene escalation, and the only role that can stop a batch.
-  FSO: ["quality.signoff", "quality.hold", "temperature.record", "dispatch", ...READ_ONLY],
+  // Temperature and hygiene escalation, and the only role that can stop a batch. Owns the
+  // inspection forms with the administrator (PRD section 4 Gate 3a) — the same list
+  // app.require_inspection_admin admits.
+  FSO: [
+    "quality.signoff",
+    "quality.hold",
+    "inspection.manage",
+    "temperature.record",
+    "dispatch",
+    ...READ_ONLY,
+  ],
 
   // Variance approval and supplier returns. Holds the vendor master because Purchase
   // owns the relationship that the party record describes.

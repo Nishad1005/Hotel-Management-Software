@@ -82,6 +82,21 @@ describe("the specialist roles", () => {
     }
   });
 
+  it("lets the Food Safety Officer build the inspection forms", () => {
+    // PRD section 4 Gate 3a: "built and edited by the Administrator or Food Safety
+    // Officer". Mirrors app.require_inspection_admin, which admits OWNER, ADMIN and FSO.
+    expect(can(["FSO"], "inspection.manage")).toBe(true);
+    expect(can(["ADMIN"], "inspection.manage")).toBe(true);
+  });
+
+  it("keeps the forms away from the people who fill them in", () => {
+    // The storekeeper answers the form; letting them also write it would let the person
+    // being checked decide what is checked. The GM holds enforcement, not form-building.
+    for (const role of ["STOREKEEPER", "CHEF", "GM", "PURCHASE", "SECURITY", "AUDITOR"] as const) {
+      expect(can([role], "inspection.manage")).toBe(false);
+    }
+  });
+
   it("lets a chef sign off perishable quality without operating the store", () => {
     expect(can(["CHEF"], "quality.signoff")).toBe(true);
     expect(can(["CHEF"], "receiving")).toBe(false);

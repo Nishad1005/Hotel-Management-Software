@@ -410,9 +410,21 @@ TypeScript, and [`gen-inspection-cases.mjs`](../scripts/gen-inspection-cases.mjs
 into the pgTAP file `039`, which CI refuses to accept stale. Add a case there, regenerate,
 and both sides are held to it.
 
-**Deliberately not built yet.** IT-1 is the data and the rules only. **There is no screen
-to build a form** (IT-2), and **receiving does not use them** (IT-3) — today's dock still
-shows only the hard-coded floor. No conditional questions (P2), no form per vendor tier
+**Who builds them, and the log.** Only an administrator, the owner or the food safety
+officer, and only where the property has the Receiving module — the storekeeper answers
+the form and does not write it, and the GM holds enforcement, not the forms. The admin
+functions are the only way in (`authenticated` holds no write on the tables): create,
+save a draft, discard it, publish it, switch a form on or off, clone it. **A publish needs
+a note, and so does switching a form off**; both land in an append-only log with who and
+when. Switching one on needs no reason — nothing is being taken away — and switching a
+second form on for the same scope switches the first off, logged against it as replaced.
+A form with no questions cannot be published, because an empty item-level form would be
+the most specific one and silently hide its category's real form.
+[`20261204014343_inspection_template_admin.sql`](../supabase/migrations/20261204014343_inspection_template_admin.sql).
+
+**Deliberately not built yet.** IT-1 is the data, the rules and the admin functions only.
+**There is no screen to build a form** (IT-2), and **receiving does not use them** (IT-3) —
+today's dock still shows only the hard-coded floor. No conditional questions (P2), no form per vendor tier
 (P3, the party has no tier yet), no shipped library of ready-made forms (P2).
 
 ### The floor plan
