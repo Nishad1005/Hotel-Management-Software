@@ -60,13 +60,14 @@ select
 -- Five forms. T_SPARE is the one the guard tests mutate, so the resolution tests below
 -- run against forms nobody has touched.
 insert into public.inspection_template (property_id, name, scope_type, scope_category_id, scope_item_id, is_active)
--- The nulls are typed: UNION takes a column's type from its first branch, and an untyped
--- null there is text, which then cannot meet the uuid in the next branch.
-select ia, 'T_GLOBAL',        'GLOBAL',   null::uuid, null::uuid, true  from ids union all
-select ia, 'T_MEAT',          'CATEGORY', meat,       null::uuid, false from ids union all
-select ia, 'T_ITEM',          'ITEM',     null::uuid, chk,        false from ids union all
-select ia, 'T_POULTRY_DRAFT', 'CATEGORY', poultry,    null::uuid, false from ids union all
-select ia, 'T_SPARE',         'GLOBAL',   null::uuid, null::uuid, false from ids;
+-- Everything is typed. A plain INSERT ... SELECT leaves a literal untyped until it meets
+-- the column, but a UNION resolves each column first — untyped nulls and quoted enum
+-- values both become text there, and text fits neither a uuid nor an enum column.
+select ia, 'T_GLOBAL',        'GLOBAL'::public.inspection_scope,   null::uuid, null::uuid, true  from ids union all
+select ia, 'T_MEAT',          'CATEGORY'::public.inspection_scope, meat,       null::uuid, false from ids union all
+select ia, 'T_ITEM',          'ITEM'::public.inspection_scope,     null::uuid, chk,        false from ids union all
+select ia, 'T_POULTRY_DRAFT', 'CATEGORY'::public.inspection_scope, poultry,    null::uuid, false from ids union all
+select ia, 'T_SPARE',         'GLOBAL'::public.inspection_scope,   null::uuid, null::uuid, false from ids;
 
 insert into public.inspection_template_version (property_id, template_id, version_no)
 select property_id, id, 1 from public.inspection_template;
