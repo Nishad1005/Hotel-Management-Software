@@ -65,6 +65,12 @@ jobs:
       - name: pgTAP plan counts
         run: node scripts/check-test-plans.mjs
 
+      # The inspection rules exist twice — TypeScript on the device, SQL on the server —
+      # and are tested from one file of cases. A stale generated test would let the two
+      # drift while both suites stayed green.
+      - name: Inspection cases are current
+        run: node scripts/gen-inspection-cases.mjs --check
+
       # A new migration or screen is a new feature, and docs/HOW_IT_WORKS.md is the map
       # of what exists. Only fires on ADDED files: enforcing it on every edit would be
       # noise, and a noisy check gets worked around until it protects nothing.

@@ -398,7 +398,17 @@ built in four phases (IT-1 to IT-4).
 
 **Where.** [`packages/domain/src/inspection`](../packages/domain/src/inspection) (the rules,
 with no I/O), [`20261203180759_inspection_templates.sql`](../supabase/migrations/20261203180759_inspection_templates.sql)
-(the tables, their guards, and which form applies).
+(the tables, their guards, and which form applies),
+[`20261204013738_inspection_evaluation.sql`](../supabase/migrations/20261204013738_inspection_evaluation.sql)
+(the same rules in SQL).
+
+**The rules exist twice, tested once.** The device judges answers so the storekeeper sees
+the outcome before posting with no network; the server judges them again because it is
+the one that must be right. Two copies of a rule drift, so both are tested from one file,
+[`cases.json`](../packages/domain/src/inspection/cases.json): vitest runs it against the
+TypeScript, and [`gen-inspection-cases.mjs`](../scripts/gen-inspection-cases.mjs) turns it
+into the pgTAP file `039`, which CI refuses to accept stale. Add a case there, regenerate,
+and both sides are held to it.
 
 **Deliberately not built yet.** IT-1 is the data and the rules only. **There is no screen
 to build a form** (IT-2), and **receiving does not use them** (IT-3) — today's dock still
